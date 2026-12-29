@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Tower Bridge Experience — Quiz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;0,700;1,400&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --stone-dark:#1c1f2b; --stone:#242838; --stone-light:#323749;
+    --parchment:#e9e2cd; --dim:#b3aead; --gold:#c9a24b; --gold2:#e0bd6e;
+    --blue:#1c4d8c; --green:#3f6b4c; --green2:#5f9c74; --red:#8a2f3b; --red2:#c1495a;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; min-height:100vh; color:var(--parchment); font-family:'Crimson Text', serif;
+    background:radial-gradient(ellipse at 50% -10%, #2c314a 0%, var(--stone-dark) 55%), var(--stone-dark);
+  }
+  .wrap{ max-width:680px; margin:0 auto; padding:34px 20px 60px; }
+  header{ text-align:center; margin-bottom:26px; }
+  .arch{ height:14px; margin:0 auto 16px; background:repeating-linear-gradient(90deg, var(--gold) 0, var(--gold) 2px, transparent 2px, transparent 26px); opacity:.55; }
+  h1{ font-family:'Spectral', serif; font-weight:700; letter-spacing:.06em; text-transform:uppercase; font-size:1.4rem; margin:0; }
+  h1 span{ color:var(--gold2); }
+  .subtitle{ font-family:'Spectral', serif; font-style:italic; color:var(--dim); font-size:1rem; margin-top:6px; }
+
+  .row{ display:flex; justify-content:space-between; align-items:center; font-family:'Spectral', serif; font-size:.82rem; letter-spacing:.04em; text-transform:uppercase; color:var(--dim); margin:24px 0 8px; }
+  .row .score{ color:var(--gold2); font-weight:600; }
+  .track{ height:10px; border-radius:6px; background:var(--stone); border:1px solid #454a5e; overflow:hidden; margin-bottom:24px; }
+  .fill{ height:100%; width:0; background:linear-gradient(90deg, var(--blue), var(--gold)); transition:width .35s ease; }
+
+  .card{ background:linear-gradient(180deg, var(--stone-light), var(--stone)); border:1px solid #454a5e; border-radius:8px; padding:28px 24px; position:relative; box-shadow:0 18px 40px -18px rgba(0,0,0,.6); }
+  .card::before{ content:""; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg, var(--red), var(--gold), var(--blue)); border-radius:8px 8px 0 0; }
+  .qnum{ font-family:'Spectral', serif; color:var(--gold2); font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; margin-bottom:10px; }
+  .question{ font-family:'Spectral', serif; font-weight:600; font-size:1.25rem; line-height:1.4; margin-bottom:22px; }
+  .options{ display:flex; flex-direction:column; gap:11px; }
+  .opt{ text-align:left; background:var(--stone-dark); border:1px solid #454a5e; color:var(--parchment); font-family:'Crimson Text', serif; font-size:1.05rem; padding:13px 16px; border-radius:6px; cursor:pointer; transition:border-color .15s, transform .1s; }
+  .opt:hover:not(:disabled){ border-color:var(--gold); transform:translateX(2px); }
+  .opt:disabled{ cursor:default; }
+  .opt.correct{ border-color:var(--green2); background:rgba(63,107,76,.35); color:#d9f0e0; }
+  .opt.wrong{ border-color:var(--red2); background:rgba(138,47,59,.35); color:#f5d9dc; }
+  .opt.dim{ opacity:.5; }
+  .feedback{ margin-top:20px; padding:14px 16px; border-radius:6px; font-family:'Spectral', serif; font-style:italic; font-size:.98rem; line-height:1.5; display:none; }
+  .feedback.show{ display:block; }
+  .feedback.correct{ background:rgba(63,107,76,.22); border:1px solid var(--green); color:#cdeada; }
+  .feedback.wrong{ background:rgba(138,47,59,.22); border:1px solid var(--red); color:#f2d3d7; }
+  .feedback b{ color:var(--gold2); font-style:normal; }
+
+  .btnrow{ margin-top:22px; display:flex; gap:12px; flex-wrap:wrap; justify-content:flex-end; }
+  button.p{ font-family:'Spectral', serif; letter-spacing:.05em; text-transform:uppercase; font-size:.85rem; background:var(--gold); color:#1c1f2b; border:none; padding:12px 22px; border-radius:5px; cursor:pointer; font-weight:700; }
+  button.p:hover{ background:var(--gold2); }
+  button.s{ font-family:'Spectral', serif; letter-spacing:.05em; text-transform:uppercase; font-size:.85rem; background:transparent; color:var(--gold2); border:1px solid var(--gold); padding:12px 22px; border-radius:5px; cursor:pointer; font-weight:600; }
+  button.s:hover{ background:rgba(201,162,75,.12); }
+
+  .start{ text-align:center; }
+  .start p{ color:var(--dim); font-family:'Spectral', serif; font-style:italic; margin:0 0 22px; line-height:1.5; }
+  .start .modes{ display:flex; flex-direction:column; gap:12px; }
+  .start .modes button{ width:100%; text-align:center; }
+
+  .end{ text-align:center; padding:12px 4px 2px; }
+  .rose{ width:110px; height:110px; margin:0 auto 20px; border-radius:50%; background:conic-gradient(var(--gold) calc(var(--pct) * 1%), #454a5e 0); display:flex; align-items:center; justify-content:center; }
+  .rose::after{ content:attr(data-pct); width:82px; height:82px; border-radius:50%; background:var(--stone-dark); color:var(--gold2); display:flex; align-items:center; justify-content:center; font-family:'Spectral', serif; font-weight:700; font-size:1.15rem; }
+  .end h2{ font-family:'Spectral', serif; font-size:1.4rem; color:var(--gold2); margin:6px 0 2px; }
+  .end .role{ font-family:'Spectral', serif; font-style:italic; color:var(--dim); margin-bottom:22px; }
+  .end .btnrow{ justify-content:center; }
+
+  footer{ text-align:center; margin-top:30px; font-family:'Spectral', serif; font-size:.75rem; color:var(--dim); opacity:.7; letter-spacing:.04em; }
+  @media (prefers-reduced-motion: reduce){ .fill, .opt{ transition:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="arch"></div>
+    <h1>Tower Bridge <span>Experience</span></h1>
+    <div class="subtitle">Quiz sulla storia, i costruttori e il funzionamento del ponte</div>
+  </header>
+
+  <div id="app"></div>
+
+  <footer>Basato sulla trascrizione di un video sulla Tower Bridge Experience</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+{q:"Che tipo di ponte è il Tower Bridge?", o:["Un ponte a bascula e sospeso","Solo un ponte sospeso","Un ponte ad arco in pietra","Un ponte girevole"]},
+{q:"Cosa significa \"bascule\" in francese?", o:["Altalena","Ponte","Contrappeso","Torre"]},
+{q:"Quale parte del Tower Bridge si solleva per far passare le navi?", o:["Le due sezioni centrali, dette bascule","Le due torri","Le passerelle in alto","Le rampe di accesso"]},
+{q:"Di che materiale è fatta la vera struttura portante del ponte?", o:["Ferro e acciaio, rivestiti di pietra","Pietra massiccia","Legno rinforzato","Cemento armato"]},
+{q:"Perché le torri furono costruite in stile gotico?", o:["Per abbinarsi all'estetica della vicina Torre di Londra","Per imitare il Palazzo di Westminster","Perché il gotico era l'unico stile conosciuto dagli ingegneri","Per richiamare il London Bridge medievale"]},
+{q:"Secondo il video, in che anno fu edificata la Torre di Londra?", o:["1078","1066","1215","1400"]},
+{q:"Perché non si poteva costruire un ponte fisso tradizionale al livello della strada?", o:["Avrebbe bloccato l'accesso delle navi a vela alla Pool of London","Il fondale era troppo roccioso","Il Parlamento non voleva spendere","La Torre di Londra sarebbe crollata"]},
+{q:"Cos'era la Pool of London?", o:["Un porto fluviale molto trafficato tra il London Bridge e il Tower Bridge","Un grande lago artificiale","Un mercato del pesce","Un canale per le barche da diporto"]},
+{q:"Quale ponte fu costruito dopo il London Bridge?", o:["Il Westminster Bridge","Il Blackfriars Bridge","Il Waterloo Bridge","Il Southwark Bridge"]},
+{q:"Quale motivo suggerisce il video per cui il London Bridge rimase a lungo l'unico ponte?", o:["La Bridge House Estates e la City guadagnavano molto con i pedaggi","Un divieto del re","La mancanza di ingegneri capaci","La larghezza eccessiva del fiume"]},
+{q:"Da quasi quanto tempo la Bridge House Estates gestisce i ponti di Londra?", o:["Quasi 800 anni","Circa 100 anni","Circa 300 anni","Circa 50 anni"]},
+{q:"Quanti ponti della City gestisce oggi la Bridge House Estates?", o:["Cinque","Due","Dieci","Uno solo"]},
+{q:"Chi fu l'architetto del Tower Bridge?", o:["Sir Horace Jones","Sir John Wolfe Barry","Sir Christopher Wren","Sir William Arrol"]},
+{q:"Chi fu l'ingegnere che lavorò con lui?", o:["Sir John Wolfe Barry","Sir William Armstrong","Isambard Kingdom Brunel","Sir Joseph Bazalgette"]},
+{q:"In quale tipo di ponti era specializzato John Wolfe Barry?", o:["Ponti ferroviari in metallo","Ponti in muratura","Ponti di legno","Ponti galleggianti"]},
+{q:"Quale idea di Barry rese possibili le passerelle orizzontali?", o:["Trasformò l'arco metallico in una campata orizzontale","Sostituì l'acciaio con il legno","Spostò le torri più vicine alla riva","Eliminò le bascule"]},
+{q:"In che anno fu scelto il progetto vincente, secondo il video?", o:["1884","1860","1894","1900"]},
+{q:"In che anno iniziarono i lavori di costruzione?", o:["1886","1876","1894","1900"]},
+{q:"Cosa accadde a Horace Jones nel 1887?", o:["Morì, e Barry subentrò nella direzione dei lavori","Si ritirò a vita privata","Fu nominato cavaliere","Fu licenziato"]},
+{q:"Quali altri edifici londinesi progettò Horace Jones, secondo il video?", o:["Il mercato del pesce di Billingsgate e il Leadenhall Market","Borough Market e Covent Garden","Harrods e Selfridges","La Tate Modern e il Globe"]},
+{q:"Chi fornì il ferro e l'acciaio per il ponte?", o:["William Arrol","William Armstrong","Horace Jones","John Barry"]},
+{q:"Chi fornì l'impianto idraulico?", o:["William Armstrong","William Arrol","Horace Jones","John Barry"]},
+{q:"Con cosa funzionavano originariamente le bascule?", o:["Con macchine a vapore alimentate a carbone","Con l'energia elettrica","Con la forza dei cavalli","Con la corrente del Tamigi"]},
+{q:"Secondo il video, quanto carbone serviva ogni settimana?", o:["20 tonnellate","2 tonnellate","200 tonnellate","20 chili"]},
+{q:"Quando il sistema a vapore fu sostituito da uno elettroidraulico?", o:["Negli anni Settanta del Novecento","Nel 1920","Negli anni Cinquanta","Negli anni Novanta"]},
+{q:"Che reputazione avevano in passato le passerelle sopraelevate?", o:["Covo di prostitute e borseggiatori","Luogo di preghiera","Mercato di fiori","Rifugio per i marinai"]},
+{q:"Perché le passerelle erano poco usate dai pedoni?", o:["Erano accessibili solo tramite scale","Erano a pagamento","Erano troppo strette","Erano chiuse di notte"]},
+{q:"In che anno aprì la Tower Bridge Experience?", o:["1982","1894","1914","2014"]},
+{q:"In che anno fu installato il pavimento di vetro delle passerelle?", o:["2014","1982","2000","1977"]},
+{q:"Quanti strati di vetro rinforzato compongono il pavimento, secondo il video?", o:["Cinque","Uno","Tre","Dieci"]},
+{q:"Come si chiamano le due torri del ponte?", o:["Torre Nord e Torre Sud","Torre Est e Torre Ovest","Torre Reale e Torre della Città","Torre Alta e Torre Bassa"]},
+{q:"Qual era il colore originale del ponte?", o:["Un marroncino spento","Blu","Rosso","Verde brillante"]},
+{q:"Perché nel 1977 il ponte fu ridipinto di blu, bianco e rosso?", o:["Per celebrare il Giubileo d'Argento della Regina","Per l'incoronazione di un nuovo re","Per le Olimpiadi","Per la fine della guerra"]},
+{q:"Per il Giubileo di Diamante, quante barche risalirono il Tamigi?", o:["Circa 1.000","Circa 50","Circa 10","Circa 5.000"]},
+{q:"Cosa fece l'autista del bus quando le bascule iniziarono a sollevarsi?", o:["Accelerò e saltò il varco","Frenò di colpo","Fece retromarcia","Abbandonò il bus"]},
+{q:"Quale edificio, visibile dal ponte, è la sede del sindaco della Grande Londra?", o:["City Hall","Il Gherkin","Il Cheesegrater","Il Walkie-Talkie"]},
+{q:"Quale comitato decise di costruire il nuovo ponte?", o:["Quello della Bridge House Estates","Il Parlamento","La Corona","Il Consiglio dei Lord"]},
+{q:"Secondo il video, quanti utenti passavano ogni giorno sul London Bridge prima del Tower Bridge?", o:["Oltre 120.000 pedoni e 20.000 veicoli","Circa 1.000 pedoni e 100 veicoli","Circa 10.000 pedoni e 500 veicoli","Un milione di pedoni"]},
+{q:"Di che materiale è il tetto delle torri, secondo il video?", o:["Ardesia","Piombo","Tegole di terracotta","Rame"]},
+{q:"Chi era Hannah Griggs?", o:["La cuoca che lavorava e viveva nella residenza del Bridgemaster","L'ingegnere capo","Una guardiana del ponte","La moglie di Horace Jones"]},
+{q:"Perché Hannah Griggs lasciò il ponte nel 1915?", o:["Dopo aver sposato un macchinista di treni, ebbe un bambino","Fu licenziata","Si trasferì in Scozia","Divenne Bridgemaster"]},
+{q:"Da dove provenivano il ribattitore e i suoi due figli che lavorarono alla costruzione?", o:["Dalla Scozia","Dall'Irlanda","Dal Galles","Dalla Francia"]},
+{q:"Cos'è il Thames Rocket?", o:["Una barca ad alta velocità sul fiume","Un traghetto storico","Un ponte pedonale","Una torre panoramica"]}
+];
+
+const ROUND = 10;
+const app = document.getElementById("app");
+let S = {};
+
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function startScreen(){
+  app.innerHTML = `
+    <div class="card start">
+      <p>${QUESTIONS.length} domande dalla visita alla Tower Bridge Experience. Il giro veloce pesca 10 domande a caso, quindi è diverso ogni volta.</p>
+      <div class="modes">
+        <button class="p" id="quick">Giro veloce — 10 domande</button>
+        <button class="s" id="all">Tutte le ${QUESTIONS.length} domande</button>
+      </div>
+    </div>`;
+  document.getElementById("quick").addEventListener("click", () => begin("quick"));
+  document.getElementById("all").addEventListener("click", () => begin("all"));
+}
+
+function begin(mode){
+  const pool = shuffle(QUESTIONS);
+  const chosen = mode === "quick" ? pool.slice(0, ROUND) : pool;
+  S = { mode, idx:0, right:0, answered:false, items: chosen.map(q => {
+    const opts = shuffle(q.o.map((t,i) => ({t, ok:i===0})));
+    return { q:q.q, opts, correct:q.o[0] };
+  })};
+  showQuestion();
+}
+
+function showQuestion(){
+  const total = S.items.length, cur = S.items[S.idx];
+  S.answered = false;
+  app.innerHTML = `
+    <div class="row"><span>Domanda ${S.idx+1} di ${total}</span><span class="score" id="score">Punteggio: ${S.right}/${S.idx}</span></div>
+    <div class="track"><div class="fill" style="width:${(S.idx/total)*100}%"></div></div>
+    <div class="card">
+      <div class="qnum">Domanda ${S.idx+1}</div>
+      <div class="question" id="qt"></div>
+      <div class="options" id="opts"></div>
+      <div class="feedback" id="fb"></div>
+      <div class="btnrow"><button class="p" id="next" style="display:none">Continua →</button></div>
+    </div>`;
+  document.getElementById("qt").textContent = cur.q;
+  const box = document.getElementById("opts");
+  cur.opts.forEach(o => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.textContent = o.t;
+    b.addEventListener("click", () => answer(o, b));
+    box.appendChild(b);
+  });
+}
+
+function answer(o, btn){
+  if(S.answered) return;
+  S.answered = true;
+  const cur = S.items[S.idx];
+  document.querySelectorAll(".opt").forEach(b => {
+    b.disabled = true;
+    if(b.textContent === cur.correct) b.classList.add("correct");
+    else if(b === btn) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+  const fb = document.getElementById("fb");
+  if(o.ok){
+    S.right++;
+    fb.className = "feedback show correct";
+    fb.innerHTML = "Esatto. <b></b> è corretto.";
+  } else {
+    fb.className = "feedback show wrong";
+    fb.innerHTML = "Non proprio. La risposta corretta è <b></b>.";
+  }
+  fb.querySelector("b").textContent = cur.correct;
+  document.getElementById("score").textContent = "Punteggio: " + S.right + "/" + (S.idx+1);
+  const next = document.getElementById("next");
+  next.style.display = "inline-block";
+  next.textContent = S.idx === S.items.length-1 ? "Vedi il risultato →" : "Continua →";
+  next.addEventListener("click", () => { S.idx++; S.idx >= S.items.length ? endScreen() : showQuestion(); }, {once:true});
+}
+
+function endScreen(){
+  const total = S.items.length, pct = Math.round(S.right/total*100);
+  let role = "Turista in coda";
+  if(pct >= 90) role = "Bridgemaster"; else if(pct >= 70) role = "Ingegnere capo"; else if(pct >= 40) role = "Ribattitore";
+  app.innerHTML = `
+    <div class="card end">
+      <div class="rose" style="--pct:${pct}" data-pct="${pct}%"></div>
+      <h2>${S.right} su ${total} corrette</h2>
+      <div class="role">Chiudi la visita come: ${role}</div>
+      <div class="btnrow">
+        <button class="p" id="again">${S.mode === "quick" ? "Nuovo giro (10 nuove domande)" : "Rifai tutte"}</button>
+        <button class="s" id="home">Cambia modalità</button>
+      </div>
+    </div>`;
+  document.getElementById("again").addEventListener("click", () => begin(S.mode));
+  document.getElementById("home").addEventListener("click", startScreen);
+}
+
+startScreen();
+</script>
+</body>
+</html>
